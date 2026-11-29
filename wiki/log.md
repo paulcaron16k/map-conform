@@ -118,3 +118,4 @@ Policy: [Wiki maintenance](runbooks/wiki-maintenance.md). Append-only.
 | 2026-11-24T14:00:00Z | UPDATED | plans/roadmap | P6 stories done |
 | 2026-11-25T18:00:00Z | UPDATED | qa/target-ducklake-clean-landing | Re-run on the DuckDB staging target; review, DUCKLKD-160 fixes, open items, peer comparison (MAPC-68) |
 | 2026-11-25T18:00:00Z | UPDATED | plans/roadmap | P6: RECORD and BATCH land clean |
+| 2026-11-29T12:00:00Z | UPDATED | qa/target-ducklake-clean-landing | Re-run at `5cac8d0`; DUCKLKD-162/163/165 RECORD fixes, open items updated (MAPC-68) |
