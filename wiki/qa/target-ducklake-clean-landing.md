@@ -4,7 +4,7 @@ title: "target-ducklake with its cleanup off"
 description: "WBS 11.2: map-conform's output into target-ducklake with the target's cleanup options off; what lands, what failed and was fixed, what is still open, and how it compares with target-postgres and target-snowflake."
 resource: tests/e2e/test_target_ducklake.py
 tags: [qa, testing, contract, active]
-timestamp: 2026-11-25T18:00:00Z
+timestamp: 2026-11-29T12:00:00Z
 sources:
   - path: tests/e2e/test_target_ducklake.py
   - path: tests/e2e/lake_rows.py
@@ -19,7 +19,8 @@ Parent: [Wiki Index](../index.md) · Related: [Clean-Landing Contract](../concep
 WBS 11.2 (MAPC-68). Target: the paulcaron16k fork of target-ducklake (branch `xflow_dev`),
 DuckDB 1.5.2, with a SQLite catalog and local storage. First run 2026-11-24 at `ba226b0`;
 re-run and reviewed 2026-11-25, after the target moved both paths onto DuckDB staging
-(DUCKLKD-119 for BATCH, DUCKLKD-157 for RECORD), with the fixes of DUCKLKD-160.
+(DUCKLKD-119 for BATCH, DUCKLKD-157 for RECORD), with the fixes of DUCKLKD-160; re-run
+2026-11-29 at `5cac8d0`, after the RECORD fixes of DUCKLKD-162, 163 and 165.
 
 ## Method
 
@@ -64,6 +65,7 @@ How it got there:
 | 2026-11-24, `ba226b0` | clean | fails: uuid has "no JSON form" (DUCKLKD-152); decimals fail `validate_records` (DUCKLKD-153) | not run |
 | 2026-11-25, `2f2a405` (DuckDB BATCH path) | clean | wide decimal loads 1234.5 as 20711473152; `json` stored as a JSON string of its text | `json` stored as a JSON string |
 | 2026-11-26, `7029bb9` (DUCKLKD-160) | clean | clean | clean |
+| 2026-11-29, `5cac8d0` (DUCKLKD-162, 163, 165) | clean | clean | clean |
 
 The `2f2a405` failures loaded wrong values with no error. Neither the target's equivalence
 tests (whose Parquet files are typed as the Singer SDK infers them) nor the first version of
@@ -93,11 +95,22 @@ probes), and a comparison with MeltanoLabs target-postgres and target-snowflake.
 | BATCH | a tz-aware Parquet timestamp into a naive TIMESTAMP column stores UTC wall time; RECORD drops the offset | parity, not map-conform's types |
 | BATCH | `record_count` counts rows after the key dedup | metrics |
 | BATCH | reads from object storage aren't retried, the load is | transient failures |
-| RECORD | nested or flattened TIMESTAMPTZ leaves no longer accept ISO forms only Python reads (`20240101T100000Z`), while the README still promises them | loud; messy taps only |
-| RECORD | integer and boolean columns now accept `0x10`, `0b101`, `yes`, `t` | silent widening |
 | RECORD | invalid JSON in a new hinted JSON column fails at the insert without naming the column | message |
-| both | each staging connection gets the lake's full `memory_limit`, so parallel drains can use several times it | memory |
+| both | each staging connection gets the lake's full `memory_limit`, so parallel drains can use several times it (DUCKLKD-164) | memory |
 | both | a retried `BEGIN…COMMIT` after an IO error that hid a successful commit duplicates an append | rare |
+
+**Fixed since, on RECORD messages only** (BATCH files stay DuckDB's cast, the fast path):
+
+- integer text is read as PostgreSQL reads a `bigint` (`0x10`, `1_000`; `"7.0"` and `"1e3"`
+  fail the batch), so a value that lands in target-postgres lands the same (DUCKLKD-162);
+- booleans follow one rule, shared with map-conform's `to_bool` and `boolean` cast: the
+  words in any case, or a number, true above 0 (DUCKLKD-163);
+- a TIMESTAMP or TIMESTAMPTZ field of a STRUCT or LIST, or a flattened column, takes every
+  ISO 8601 form Python reads again, as a top-level column does (DUCKLKD-165).
+
+Integer and boolean fields inside a STRUCT or LIST are still DuckDB's cast. map-conform
+always writes canonical integers, booleans and ISO date-times, so none of this touches its
+output.
 
 **For map-conform's output the target is now sufficient**: every type the contract's §5
 lists loads exactly by RECORD, Parquet and JSONL, checked by this test and by the reviews'
