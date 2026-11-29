@@ -38,7 +38,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - name: ruff check
         run: uv run --locked --only-group lint ruff check --output-format=github .
       - name: ruff format
@@ -54,7 +54,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - name: mypy and ty
         run: uvx --managed-python --with=tox-uv tox -e typing
 
@@ -72,7 +72,7 @@ jobs:
           fetch-depth: 0  # hatch-vcs derives the version from tags
           persist-credentials: false
       - name: Setup uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run tox
@@ -90,7 +90,7 @@ jobs:
           fetch-depth: 0  # hatch-vcs derives the version from tags
           persist-credentials: false
       - name: Setup uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
       - name: Throughput and regression gate
@@ -110,7 +110,7 @@ jobs:
           fetch-depth: 0  # hatch-vcs derives the version from tags
           persist-credentials: false
       - name: Setup uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.12"
       - name: meltano install
