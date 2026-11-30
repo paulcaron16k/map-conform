@@ -30,6 +30,12 @@ each such change is listed.
   more than 0 true. So `2`, `"2"` and `"1.0"` are true and `-1`, `"-0.5"` and `"0.0"` false,
   where only 0 and 1 were accepted before. NaN is still an error.
 
+### Fixed
+
+- A boolean member of a `struct` or `list` read only `true` and `false`. It now reads the
+  spec's `boolean` words (`yes`, `on`, `t`, ... in any case, surrounding ASCII whitespace
+  ignored) and then numbers as counters, as a boolean column does.
+
 ## [0.2.0] - 2026-11-23
 
 ### Added

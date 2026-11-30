@@ -168,6 +168,9 @@ def _boolean_defaults(settings: Defaults, column: ColumnSpec | None) -> dict[str
     return out
 
 
+ASCII_SPACE = " \t\n\r\v\f"
+"""The whitespace ``to_bool`` and boolean members ignore around a word."""
+
 _NUMBER_TEXT = re.compile(r"[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 """Decimal text a boolean reads as a number: ASCII digits, no NaN, no infinity."""
 
