@@ -216,3 +216,30 @@ def test_decimal_default_is_typed() -> None:
     )
     amount = next(c for c in plan.columns if c.name == "amount")
     assert amount.default == Decimal("0.00")
+
+
+def test_key_columns_are_never_nullable() -> None:
+    """A key property's column is non-null, however declared or typed (MAPC-160)."""
+    plan = compile_plan(
+        {
+            "streams": {
+                "Orders Export": {
+                    "key_properties": ["Order ID", "SKU"],
+                    "columns": {"Order ID": {"name": "order_id", "type": "int64"}},
+                }
+            }
+        }
+    )
+    nullable = {c.name: c.nullable for c in plan.columns}
+    assert (nullable["order_id"], nullable["sku"], nullable["notes"]) == (False, False, True)
+    assert plan.schema["properties"]["order_id"]["type"] == "integer"
+    assert plan.schema["properties"]["sku"]["type"] == "string"
+    assert not plan.arrow_schema.field("order_id").nullable
+
+
+def test_set_null_on_a_key_column_is_a_problem() -> None:
+    """A key can't be nulled on purpose either."""
+    found = problems(
+        {"streams": {"Orders Export": {"columns": {"Order ID": {"transform": ["set_null"]}}}}}
+    )
+    assert any("set_null can't be used on a key property's column" in f for f in found), found

@@ -111,7 +111,7 @@ name when the rule has `source`.
 | -- | -- | -- | -- |
 | `name` | string or null | unset | Output name. It is checked, never silently conformed. |
 | `type` | string or null | unset | Declared CType, e.g. int64, decimal(18,2), timestamptz. From the tap SCHEMA if absent. |
-| `nullable` | boolean | `true` | If false, a null is an error under on_error. |
+| `nullable` | boolean | `true` | If false, a null fails the run, whatever on_error says. A key property's column is never nullable. |
 | `source` | string or list of string or null | unset | Source column(s) if not the key; a list coalesces in order. |
 | `expr` | string or null | unset | Derived value. Without source, it creates a new column. |
 | `default` | any | unset | Used when the value is missing or null after transforms. |

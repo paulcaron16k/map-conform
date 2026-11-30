@@ -29,6 +29,12 @@ each such change is listed.
   words, in any case, and then a number or numeric text as a counter: 0 or less is false,
   more than 0 true. So `2`, `"2"` and `"1.0"` are true and `-1`, `"-0.5"` and `"0.0"` false,
   where only 0 and 1 were accepted before. NaN is still an error.
+- **Breaking:** a key property's column is never nullable, however it is declared or the
+  tap types it: the output SCHEMA and Arrow schema mark it non-null, and a null or missing
+  key fails the run, as a null in any `nullable: false` column does. Before, a key column
+  declared without `nullable: false`, or typed nullable by the tap, let a null key through,
+  which a merge can't match and a primary key refuses. `set_null` on a key column is a spec
+  error.
 
 ### Fixed
 

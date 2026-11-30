@@ -207,3 +207,17 @@ def test_nested_boolean_parity(on_error: str) -> None:
         out = row.table.to_pylist()
         assert [r["s"]["b"] if r["s"] else None for r in out] == [r["flag"] for r in out]
         assert [r["l"][0] if r["l"] else None for r in out] == [r["flag"] for r in out]
+
+
+@pytest.mark.parametrize("on_error", ["null", "reject", "raise"])
+def test_null_key_parity(on_error: str) -> None:
+    """A null key fails the run on both paths, whatever on_error says (MAPC-160)."""
+    spec = {
+        "defaults": {"on_error": on_error},
+        "streams": {"s": {"key_properties": ["id"], "columns": {"id": {"type": "int64"}}}},
+    }
+    properties = {"id": {"type": ["null", "integer"]}, "v": STRING}
+    table = pa.table({"id": pa.array([1, None, 3], pa.int64()), "v": ["a", "b", "c"]})
+    row = assert_parity(spec, properties, table)
+    assert row.error is not None
+    assert "column 'id', row 2: nullable: false failed on None: the value is null" in row.error

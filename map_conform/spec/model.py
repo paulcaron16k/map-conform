@@ -290,7 +290,11 @@ class ColumnSpec:
         default=None,
         metadata={"check": ctype_problem},
     )
-    nullable: bool = documented("If false, a null is an error under on_error.", default=True)
+    nullable: bool = documented(
+        "If false, a null fails the run, whatever on_error says. A key property's column is "
+        "never nullable.",
+        default=True,
+    )
     source: str | tuple[str, ...] | None = documented(
         "Source column(s) if not the key; a list coalesces in order.", default=None
     )
