@@ -2,9 +2,11 @@
 
 The value is a mapping (struct) or a list, or JSON text holding one. Members are cast
 recursively by their declared types with neutral options: nested values are data, so they are
-not trimmed and have no null tokens; temporal members are ISO. Members missing from the value
-are null; keys the struct does not declare are dropped, since the declared shape wins. The
-executor renames nested keys to their conformed names before this cast runs.
+not trimmed and have no null tokens; temporal members are ISO. Boolean members read the spec's
+``boolean`` words, ignoring surrounding ASCII whitespace as ``to_bool`` does, then numbers as
+counters: a boolean member and a boolean column follow one rule. Members missing from the
+value are null; keys the struct does not declare are dropped, since the declared shape wins.
+The executor renames nested keys to their conformed names before this cast runs.
 """
 
 from __future__ import annotations
@@ -27,7 +29,6 @@ if TYPE_CHECKING:
 
 _NUMBER = numeric.NumberCast(trim=False)
 _STRING = casts.StringCast(trim=False)
-_BOOLEAN = casts.BooleanCast(trim=False)
 _UUID = casts.UuidCast(trim=False)
 _BINARY = casts.BinaryCast(trim=False)
 _TEMPORAL = temporal.TemporalCast(trim=False)
@@ -38,7 +39,6 @@ _MEMBER_CASTS: dict[str, tuple[Callable[..., Any], Any]] = {
     **dict.fromkeys(("float32", "float64"), (numeric.cast_float, _NUMBER)),
     "decimal": (numeric.cast_decimal, _NUMBER),
     "string": (casts.cast_string, _STRING),
-    "boolean": (casts.cast_boolean, _BOOLEAN),
     "uuid": (casts.cast_uuid, _UUID),
     "binary": (casts.cast_binary, _BINARY),
     "json": (casts.cast_json, _JSON),
@@ -67,6 +67,10 @@ def cast_member(value: object, target: CType, ctx: Context) -> object:
         return None
     if target.kind in ("struct", "list"):
         return _cast_nested(value, target, ctx, parse_strings=False)
+    if target.kind == "boolean":
+        words = ctx.settings.boolean
+        text = value.strip(casts.ASCII_SPACE) if isinstance(value, str) else value
+        return casts.parse_boolean(text, words.true_values, words.false_values)
     caster, options = _MEMBER_CASTS[target.kind]
     return caster(value, _MemberArgs(target, options), ctx)
 

@@ -173,3 +173,37 @@ def test_int_from_bool_pattern_parity() -> None:
     outcome = assert_parity(spec, {"c": STRING}, table)
     assert outcome.table is not None
     assert outcome.table.column("c").to_pylist() == [1, 0, 1, 0, 0, None]
+
+
+@pytest.mark.parametrize("on_error", ["null", "reject", "raise"])
+def test_nested_boolean_parity(on_error: str) -> None:
+    """Boolean struct members and list items read the boolean words on both paths (MAPC-158)."""
+    words = ["YES", "on", "t", "n", " Off ", "2", "-1", "maybe", None]
+    spec = {
+        "defaults": {"on_error": on_error},
+        "streams": {"s": {"columns": {
+            "flag": {"type": "boolean"},
+            "s": {"type": "struct<b: boolean>"},
+            "l": {"type": "list<boolean>"},
+        }}},
+    }  # fmt: skip
+    properties = {
+        "flag": STRING,
+        "s": {"type": ["null", "object"], "properties": {"b": STRING}},
+        "l": {"type": ["null", "array"], "items": STRING},
+    }
+    table = pa.table({
+        "flag": pa.array(words, pa.string()),
+        "s": pa.array([{"b": w} for w in words], pa.struct([("b", pa.string())])),
+        "l": pa.array([[w] for w in words], pa.list_(pa.string())),
+    })  # fmt: skip
+    row = assert_parity(spec, properties, table)
+    if on_error == "reject":
+        assert row.rejected == [words.index("maybe") + 1]
+    if on_error == "raise":
+        assert row.error is not None
+        assert "'maybe' is not a boolean" in row.error
+    if row.table is not None:
+        out = row.table.to_pylist()
+        assert [r["s"]["b"] if r["s"] else None for r in out] == [r["flag"] for r in out]
+        assert [r["l"][0] if r["l"] else None for r in out] == [r["flag"] for r in out]

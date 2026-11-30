@@ -588,7 +588,7 @@ Details pinned by the implementation (`map_conform/transforms/temporal.py`):
 
 | Builtin | Kwargs | Vec |
 | -- | -- | -- |
-| `cast: boolean` | `true_values`, `false_values`, `case_sensitive=false`, compared after the trim. Then a number, or text that is a decimal number (`2`, `-1`, `0.5`, `1e3`), is a counter cast to a boolean: 0 or less is false, more than 0 true. NaN, infinity as text, other text and containers are errors. | arrow (ASCII tokens); numbers row |
+| `cast: boolean` | `true_values`, `false_values`, `case_sensitive=false`, compared after the trim. Then a number, or text that is a decimal number (`2`, `-1`, `0.5`, `1e3`), is a counter cast to a boolean: 0 or less is false, more than 0 true. NaN, infinity as text, other text and containers are errors. A boolean struct member or list item follows the same rule with the spec's `boolean` words, ASCII whitespace stripped. | arrow (ASCII tokens); numbers row |
 | `cast: json` | `parse_strings` (decode text that is already JSON instead of double-encoding), `sort_keys`; non-ASCII kept as is, decimals kept exact | row |
 | `cast: binary` | `encoding: base64 \| hex \| utf8`, strict | row |
 | `cast: uuid` | `version=None`; accepts braces, no dashes, uppercase; normalises to canonical lowercase | row |

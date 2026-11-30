@@ -10,11 +10,13 @@ from typing import Any
 
 import pytest
 
+from map_conform.errors import StepFailed
 from map_conform.plan.chain import ChainCompiler
 from map_conform.plan.ops import StepError
 from map_conform.spec._struct import Issues
-from map_conform.spec.model import Defaults, parse_spec
+from map_conform.spec.model import BooleanDefaults, Defaults, parse_spec
 from map_conform.transforms.builtins import builtin_registry
+from map_conform.transforms.nested import cast_member
 from map_conform.transforms.privacy import RedactDateKwargs
 from map_conform.transforms.registry import Context
 from map_conform.types.canonical import parse_ctype
@@ -305,3 +307,36 @@ def test_nested_cast_errors_name_the_member() -> None:
         run(None, [1, "x"], target="list<int32>")
     with pytest.raises(StepError, match="a struct needs an object"):
         run(None, [1], target="struct<a: int32>")
+
+
+BOOLEAN_TEXT = ["YES", "on", "t", "N", "Off", "1", "0", " true ", "\tFalse\n", "2", "-1", "0.5"]
+
+
+@pytest.mark.parametrize("text", BOOLEAN_TEXT)
+def test_boolean_members_read_as_a_boolean_column(text: str) -> None:
+    """A struct member or list item reads the boolean words a boolean column reads (MAPC-158)."""
+    expected = run(None, text, target="boolean")
+    assert run(None, {"b": text}, target="struct<b: boolean>") == {"b": expected}
+    assert run(None, [text], target="list<boolean>") == [expected]
+    assert run(None, f'{{"b": ["{text.strip()}"]}}', target="struct<b: list<boolean>>") == {
+        "b": [expected]
+    }
+
+
+def test_boolean_members_take_the_specs_words() -> None:
+    """The spec's boolean words decide, as for a boolean column."""
+    words = BooleanDefaults(true_values=("si",), false_values=("non",))
+    target = parse_ctype("struct<b: boolean>")
+    ctx = Context("s", "c", Defaults(boolean=words), target, row=1)
+    assert cast_member({"b": "SI"}, target, ctx) == {"b": True}
+    assert cast_member({"b": " non "}, target, ctx) == {"b": False}
+    with pytest.raises(StepFailed, match=r"member 'b': 'yes' is not a boolean"):
+        cast_member({"b": "yes"}, target, ctx)
+
+
+def test_boolean_member_errors_name_the_member() -> None:
+    """A word that is no boolean, and NaN, fail naming the member or item."""
+    with pytest.raises(StepError, match=r"member 'b': 'maybe' is not a boolean"):
+        run(None, {"b": "maybe"}, target="struct<b: boolean>")
+    with pytest.raises(StepError, match="item 1: NaN is not a boolean"):
+        run(None, [True, float("nan")], target="list<boolean>")

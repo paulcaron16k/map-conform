@@ -27,13 +27,12 @@ from zoneinfo import ZoneInfo
 from map_conform.errors import StepFailed
 from map_conform.expr.sandbox import MAX_LENGTH, MODULES, SandboxError, safe_range
 from map_conform.spec.model import BooleanDefaults
-from map_conform.transforms.casts import parse_boolean
+from map_conform.transforms.casts import ASCII_SPACE, parse_boolean
 from map_conform.transforms.numeric import parse_integer_literal
 from map_conform.transforms.temporal import TemporalCast, localize, parse_temporal
 from map_conform.types.jsontext import dumps
 
 _BOOLEAN_WORDS = BooleanDefaults()
-_ASCII_SPACE = " \t\n\r\v\f"
 _UUID_NAMESPACES = MappingProxyType(
     {
         "dns": uuid.NAMESPACE_DNS,
@@ -283,7 +282,7 @@ def to_bool(value: object) -> bool:
     is a counter cast to a boolean: 0 or less is false, more than 0 true. NaN, other text,
     and lists or objects are errors.
     """
-    text = value.strip(_ASCII_SPACE) if isinstance(value, str) else value
+    text = value.strip(ASCII_SPACE) if isinstance(value, str) else value
     return parse_boolean(text, _BOOLEAN_WORDS.true_values, _BOOLEAN_WORDS.false_values)
 
 
