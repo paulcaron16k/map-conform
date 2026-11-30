@@ -899,7 +899,9 @@ As built (`map_conform/plan/row.py`, `map_conform/mapper.py`):
   - decode JSON text and rename nested members;
   - run the chain;
   - apply the default;
-  - enforce `nullable: false` (always an error, even under `on_error: null`) and `enum`;
+  - enforce `nullable: false` (always an error, even under `on_error: null`) and `enum`; a
+    key property's column is always `nullable: false`, so a null or missing key fails the
+    run (MAPC-160);
   - encode the result for the wire.
 - **Failures.** A failed value follows the column's `on_error`. `reject` removes the row from
   the output and logs it. The reject sink is WBS 7.3.

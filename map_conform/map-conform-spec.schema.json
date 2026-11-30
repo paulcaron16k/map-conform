@@ -64,7 +64,7 @@
         },
         "nullable": {
           "type": "boolean",
-          "description": "If false, a null is an error under on_error.",
+          "description": "If false, a null fails the run, whatever on_error says. A key property's column is never nullable.",
           "default": true
         },
         "source": {

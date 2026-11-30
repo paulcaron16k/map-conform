@@ -115,27 +115,33 @@ def test_null_rate_is_checked_at_the_end_too(capsys: pytest.CaptureFixture[str])
 
 
 def test_metrics_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """metrics_path gets each stream's counters."""
+    """metrics_path gets each stream's counters.
+
+    A key is never nulled (MAPC-160), so the key column rejects its bad value.
+    """
     metrics = tmp_path / "m" / "metrics.json"
+    conform = spec(on_error="null")
+    conform["streams"]["Customer Orders"]["columns"]["Order ID"]["on_error"] = "reject"
     run_mapper(
         [SCHEMA, record("1"), record("bad"), record("x", "y")],
         capsys,
-        spec(on_error="null"),
+        conform,
         metrics_path=str(metrics),
+        reject={"storage": str(tmp_path / "rejects")},
     )
     document = json.loads(metrics.read_text())
     assert document == {
         "streams": {
             "customer_orders": {
                 "rows_in": 3,
-                "rows_out": 3,
-                "rows_rejected": 0,
-                "rows_nulled": 2,
+                "rows_out": 2,
+                "rows_rejected": 1,
+                "rows_nulled": 1,
                 "rows_filtered": 0,
                 "values_kept": 0,
                 "members_dropped": [],
                 "errors": [
-                    {"column": "amount", "rule": "cast: decimal(12,2)", "count": 2},
+                    {"column": "amount", "rule": "cast: decimal(12,2)", "count": 1},
                     {"column": "order_id", "rule": "cast: int64", "count": 1},
                 ],
             }

@@ -177,12 +177,13 @@ def compile_stream(  # noqa: PLR0913 -- the SCHEMA message's parts, plus the spe
     )
     builder = _ColumnBuilder(resolved, properties, compiler, issues, notes, path)
     plans = [plan for column in columns if (plan := builder.build(column)) is not None]
+    renamed = _renamer(columns)
+    keys = _keys(resolved, key_properties, renamed, issues, path)
+    plans = [_not_null_key(p, issues, path) if p.name in keys else p for p in plans]
     order = _order(plans, issues, path)
     row_filter = _filter(resolved.spec.filter, scope, issues, path)
     read = frozenset().union(*(p.reads for p in plans), row_filter.reads if row_filter else ())
     plans = [dataclasses.replace(p, vector=vector_chain(p, read)) for p in plans]
-    renamed = _renamer(columns)
-    keys = _keys(resolved, key_properties, renamed, issues, path)
     bookmarks = tuple(renamed.get(b, b) for b in bookmark_properties)
     if issues or named is None:
         raise SpecError(issues.items, f"the plan for stream {resolved.tap_stream!r}")
@@ -543,6 +544,21 @@ def _renamer(columns: list[OutputColumn]) -> dict[str, str]:
         for source in column.sources:
             out.setdefault(source, column.name)
     return out
+
+
+def _not_null_key(plan: ColumnPlan, issues: Issues, path: str) -> ColumnPlan:
+    """A key property's column is never null: a row needs its key to be matched.
+
+    PostgreSQL refuses a null in a primary key, and a merge can't match one, so a null or
+    missing key fails under the column's ``on_error`` however the column was declared or the
+    tap typed it (MAPC-160).
+    """
+    if plan.chain.forces_nullable:
+        issues.add(
+            child(child(path, "columns"), plan.key),
+            "set_null can't be used on a key property's column: a key is never null",
+        )
+    return dataclasses.replace(plan, nullable=False)
 
 
 def _keys(
