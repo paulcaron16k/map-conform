@@ -34,8 +34,12 @@ After the release, a review of the docs by fresh readers (a new user, an accurac
 against the code, a new maintainer) led to fixes tracked under E10: `spec validate` compiles
 plans (MAPC-128), vectorised flags (129), offline tests (130), reference tables (131), BATCH
 engine triage (132), docs as built (138), column `flatten` (141), user docs (140), and this
-wiki sync and maintainer docs (144, 145). Their changes are in the changelog's Unreleased
-section.
+wiki sync and maintainer docs (144, 145). They shipped in 0.2.0.
+
+0.3.0 (2026-11-30, MAPC-162) brings the PostgreSQL integer and boolean rules (`to_int`,
+`to_bool`, the integer casts; MAPC-152, 153), boolean struct and list members (MAPC-158) and
+never-null key columns (MAPC-160), the same rules target-ducklake applies to RECORD and BATCH
+alike since its review's items were fixed (re-run at `a2472f0`).
 
 ## Open questions
 

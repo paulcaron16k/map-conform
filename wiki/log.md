@@ -120,3 +120,4 @@ Policy: [Wiki maintenance](runbooks/wiki-maintenance.md). Append-only.
 | 2026-11-25T18:00:00Z | UPDATED | plans/roadmap | P6: RECORD and BATCH land clean |
 | 2026-11-29T12:00:00Z | UPDATED | qa/target-ducklake-clean-landing | Re-run at `5cac8d0`; DUCKLKD-162/163/165 RECORD fixes, open items updated (MAPC-68) |
 | 2026-11-30T20:00:00Z | UPDATED | qa/target-ducklake-clean-landing | Re-run at `a2472f0`; every open item fixed (DUCKLKD-156, 164, 171 to 177), BATCH integer and boolean rules (MAPC-162) |
+| 2026-11-30T21:00:00Z | UPDATED | plans/roadmap | 0.3.0 released (MAPC-162) |
