@@ -5,7 +5,7 @@ All notable changes to map-conform are recorded here. The format follows
 [Semantic Versioning](https://semver.org/). Before 1.0, a minor version may change behaviour;
 each such change is listed.
 
-## [Unreleased]
+## [0.3.0] - 2026-11-30
 
 ### Added
 
