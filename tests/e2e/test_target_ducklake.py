@@ -41,7 +41,7 @@ SPEC = (
 """
 )
 """The target-jsonl spec, plus a json column and a decimal wider than DuckDB's 38 digits."""
-TARGET_COMMIT = "5cac8d03d3e3524484bceaadd4002c10132fbb60"
+TARGET_COMMIT = "a2472f03873c868ffc59481fa7d8953546852ec1"
 """target-ducklake (the paulcaron16k fork) as tested; move it on deliberately."""
 LOCAL_TARGET = os.environ.get("MAP_CONFORM_TARGET_DUCKLAKE")
 """A target-ducklake checkout to test instead, e.g. a fix before it is pushed."""
